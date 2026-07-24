@@ -1,0 +1,288 @@
+---
+title: 'I Put LineageOS 23.2 on My OnePlus 15. Play Integrity Was the Price.'
+description: 'How I clean-flashed unofficial LineageOS 23.2 on the OnePlus 15, the fastboot mistakes worth avoiding, and why Google Wallet still failed.'
+date: 2026-07-24
+tags: ['lineageos', 'oneplus-15', 'android', 'fastboot', 'play-integrity']
+draft: false
+---
+
+My OnePlus 15 had excellent hardware trapped behind software I kept arguing with. I moved from OxygenOS to LineageOS 23.2 and got the clean Android setup I wanted, but the unlocked bootloader meant Play Integrity and Google Wallet stopped treating the phone as trusted.
+
+This is the installation guide I wish I had before I started. It covers the exact OnePlus 15 build I used, the two data wipes, the difference between bootloader fastboot and fastbootd, and the payment-app limitation that most ROM guides hide in a footnote.
+
+> **This process erases the phone and can leave it unbootable if you flash the wrong files.** My device is the Indian OnePlus 15, model `CPH2745`, product `OP611FL1`, codename `infiniti`. The ROM is an unofficial build, not an official LineageOS release. Read the [maintainer's XDA thread](https://xdaforums.com/t/rom-unofficial-lineageos-23-for-oneplus-15.4785437/) before copying commands from this post.
+
+## OxygenOS kept getting between me and the hardware
+
+I bought the OnePlus 15 for the display, battery, performance, and camera hardware. OxygenOS was the compromise.
+
+The current OxygenOS and ColorOS family feels less like the restrained OnePlus software I remember and more like an OPPO platform wearing different clothes. My frustration was not one catastrophic bug. It was the accumulated friction: aggressive background-app controls, vendor services I did not ask for, region-specific firmware oddities, and settings that made simple Android behavior feel negotiable.
+
+There are things OxygenOS does better. The stock camera takes advantage of the hardware, the haptics are well tuned, and the battery management can be effective when it is not killing something I wanted alive.
+
+I still wanted an AOSP-style system with fewer layers. LineageOS gave me that, but it also removed the certified software chain that payment apps expect. That trade was the real decision, not the flashing commands.
+
+## The exact OnePlus 15 and LineageOS build I used
+
+I started with:
+
+- OnePlus 15 India, `CPH2745`
+- Product identifier `OP611FL1`
+- OxygenOS `CPH2745_16.0.9.400(EX01)`
+- A locked bootloader
+- USB debugging and OEM unlocking enabled
+- Unofficial LineageOS 23.2 dated July 22, 2026
+
+The OTA metadata identifies the ROM as an A/B Android 16 build for `OP611FL1` and `OP60FFL1`, with the July 1, 2026 security patch. That matters because `OnePlus 15`, `OnePlus 15R`, and `OnePlus Ace 6T` are not interchangeable names when you are writing partitions.
+
+My working directory contained:
+
+```text
+boot.img
+dtbo.img
+init_boot.img
+recovery.img
+super_empty.img
+vbmeta.img
+vendor_boot.img
+lineage-23.2-20260722-UNOFFICIAL-infiniti.zip
+```
+
+Use the image bundle published for your ROM, not files collected from unrelated mirrors. During my write-up I discovered that most of my downloaded images were not byte-for-byte identical to the partitions embedded in the July 22 OTA. That does not automatically make a maintainer-provided recovery bundle invalid, but it is a good reason to stop mixing build dates and filenames.
+
+If the maintainer publishes checksums, verify them:
+
+```bash
+sha256sum *.img lineage-23.2-20260722-UNOFFICIAL-infiniti.zip
+```
+
+The safe rule is boring and useful: one device, one maintainer, one release set.
+
+## What the installation changes
+
+The process moves through four different environments:
+
+```text
+OxygenOS
+   |
+   | adb reboot bootloader
+   v
+Bootloader fastboot
+   |  flash boot-chain and recovery images
+   v
+LineageOS Recovery
+   |  enter fastbootd, wipe dynamic partitions, format data
+   v
+ADB sideload
+   |  verify and install the A/B OTA payload
+   v
+LineageOS 23.2
+```
+
+Bootloader fastboot writes physical partitions such as `boot`, `dtbo`, and `vendor_boot`. Fastbootd runs in userspace and can manage the logical partitions inside `super`. Confusing the two was the easiest way for me to turn a valid command into a mysterious failure.
+
+The bootloader unlock performs the first factory reset. Formatting data from recovery performs the second. I treated anything still stored only on the phone as already lost before running the first command.
+
+## Prepare the phone before unlocking it
+
+I backed up photos, authenticator recovery codes, downloads, chat exports, and anything protected by app-specific storage. Android's normal cloud restore is not a substitute for checking that the backup exists.
+
+I also removed my Google account before wiping to reduce the chance of Factory Reset Protection becoming another problem during setup.
+
+On the phone:
+
+1. Open **Settings > About device > Version** and tap **Build number** seven times.
+2. Open **Settings > System & updates > Developer options**.
+3. Enable **OEM unlocking**.
+4. Enable **USB debugging**.
+5. Connect the phone with a known-good data cable and approve the computer's RSA prompt.
+
+I used a recent release of [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools), not a random `adb-fastboot.zip` from a forum attachment.
+
+Then I checked the connection and recorded the device identity:
+
+```bash
+adb -d devices
+adb -d shell getprop ro.product.device
+adb -d shell getprop ro.build.display.id
+```
+
+I did not continue until `adb devices` showed one device in the `device` state and the product matched the build I had downloaded.
+
+## Unlocking the bootloader wipes the phone
+
+I rebooted from Android into the bootloader:
+
+```bash
+adb -d reboot bootloader
+fastboot devices
+fastboot flashing get_unlock_ability
+```
+
+The last command should report that unlocking is allowed. If it reports `0`, boot back into Android and check OEM unlocking. Do not try to work around it with a command copied from another OnePlus model.
+
+I started the unlock with:
+
+```bash
+fastboot flashing unlock
+```
+
+The phone displayed a destructive confirmation screen. I selected **Unlock the bootloader** with the volume and power buttons.
+
+Android's own bootloader documentation says this operation must perform a factory data reset. That is a security boundary, not an inconvenient OnePlus flourish.
+
+After the phone rebooted, I completed enough of the setup wizard to re-enable Developer options and USB debugging. The first wipe also deletes the previous USB debugging authorization, so the computer has to be approved again.
+
+## Flashing the LineageOS boot and recovery images
+
+With USB debugging restored, I returned to the bootloader:
+
+```bash
+adb -d reboot bootloader
+fastboot devices
+```
+
+From the directory containing the ROM and images, I flashed the supplied partitions:
+
+```bash
+fastboot flash boot boot.img
+fastboot flash dtbo dtbo.img
+fastboot flash init_boot init_boot.img
+fastboot flash recovery recovery.img
+fastboot flash vbmeta vbmeta.img
+fastboot flash vendor_boot vendor_boot.img
+```
+
+Every command had to finish with `OKAY`. A failed write is not a suggestion to keep going and hope the ZIP repairs it later.
+
+I did not append `_a` or `_b` to the partition names and I did not manually switch slots. The published flow uses the current slot and the A/B OTA installer handles the update target.
+
+Then I booted directly into recovery:
+
+```bash
+fastboot reboot recovery
+```
+
+Booting Android at this point would have mixed a partially replaced boot chain with the old system. Recovery is the intended next stop.
+
+## Wiping `super` only works from fastbootd
+
+In LineageOS Recovery I opened **Advanced > Enter fastboot**. This is fastbootd, not the bootloader screen from the previous step.
+
+On the computer I verified the mode:
+
+```bash
+fastboot devices
+fastboot getvar is-userspace
+```
+
+The second command should report `yes`. Only then did I run:
+
+```bash
+fastboot wipe-super super_empty.img
+```
+
+`super_empty.img` describes the empty dynamic-partition layout expected by this device. It is not a generic zero-byte file, and I would not borrow one from another phone.
+
+After the wipe completed, I used the phone's menu to return to recovery. I selected **Factory reset > Format data/factory reset** and confirmed it. This removes the old encryption metadata and performs the second data wipe.
+
+## Sideloading the LineageOS A/B OTA
+
+Back in recovery, I selected **Apply update > Apply from ADB**.
+
+The computer should now show a recovery sideload target:
+
+```bash
+adb -d devices
+```
+
+I installed the ROM with:
+
+```bash
+adb -d sideload lineage-23.2-20260722-UNOFFICIAL-infiniti.zip
+```
+
+ADB sideload is deliberately limited. Recovery starts a small ADB daemon that accepts the package, verifies it, and installs its payload. Normal commands such as `adb shell` do not work while sideload mode is active.
+
+The progress indicator can stop around 47 percent even when the transfer succeeds. LineageOS documents this behavior and notes that `Total xfer: 1.00x` or even `failed to read command: Success` can accompany a successful install. I trusted the final status shown by recovery, not the prettiness of the host-side percentage.
+
+When recovery reported success, I declined additional packages and chose **Reboot system now**. The first boot took longer than a normal reboot, which is expected after formatting data and installing a new system.
+
+## Play Integrity did not pass, and that is not a LineageOS installation bug
+
+LineageOS booted. Calls, data, fingerprint unlock, and the normal Android experience worked for me.
+
+Play Integrity was the catch.
+
+On Android 13 and newer, Google's `MEETS_DEVICE_INTEGRITY` verdict uses hardware-backed evidence that the bootloader is locked and the operating system is a certified manufacturer image. My phone had an unlocked bootloader and an unofficial ROM, so failing that verdict was the expected result.
+
+Google Wallet's own support page is more direct: a rooted phone, custom ROM, modified factory software, or unlocked bootloader may fail its security requirements, and contactless payments can be unavailable.
+
+This has several practical consequences:
+
+- Google Wallet tap to pay may refuse to activate or may stop working later.
+- Google Pay behavior can vary by country and payment flow.
+- Banking and UPI apps make their own decisions and may apply stricter checks.
+- An app working today does not prove it will survive its next update.
+
+I deliberately did not turn this post into a Magisk, keybox, fingerprint-spoofing, or root-hiding recipe. Those workarounds are a moving target, can weaken the security model further, and can be revoked without notice. Passing a checker is also not the same as restoring the original verified boot chain.
+
+If reliable payments are a hard requirement, the supported answer is stock OxygenOS with a locked bootloader. That is less fun than a module list, but it is the only answer I can defend.
+
+## The mistakes I would avoid on a second install
+
+### Mixing image bundles because the filenames match
+
+Every Android ROM seems to contain a `boot.img`. The name says nothing about the device, build date, signature, or kernel inside it.
+
+I would keep each release in its own directory and verify the checksums before entering fastboot. I would also keep the stock recovery package downloaded before starting, not after something fails.
+
+### Treating fastboot and fastbootd as the same mode
+
+The bootloader is where I flashed the boot-chain images. Fastbootd is where I wiped `super`.
+
+If `fastboot getvar is-userspace` did not report `yes`, I would not run `wipe-super`.
+
+### Continuing after a failed command
+
+These commands are sequential for a reason. If `fastboot flash vendor_boot vendor_boot.img` fails, the next step is diagnosis, not `fastboot reboot recovery`.
+
+The same applies to an OTA signature or product mismatch in recovery. I would stop and verify the build instead of forcing installation.
+
+### Relocking the bootloader on an unofficial ROM
+
+I left the bootloader unlocked. I did not run `fastboot flashing lock`.
+
+Relocking only makes sense when the installed operating system and signing chain explicitly support it. This unofficial OnePlus 15 build does not provide a documented relocking path, and an unsupported lock can leave the device unable to boot.
+
+### Assuming a successful boot means banking will work
+
+Android booting proves that the partitions are coherent enough to start. It says nothing about Play certification, hardware-backed attestation, or an individual bank's policy.
+
+I tested communications, cameras, biometrics, NFC detection, and the specific apps I cared about separately. Payments were not something I assumed from a green setup screen.
+
+## OnePlus 15 LineageOS installation FAQ
+
+### Is this official LineageOS for the OnePlus 15?
+
+No. The build and XDA thread are explicitly unofficial. That means the device is not covered by the official LineageOS download and support process, even though the ROM is built from LineageOS sources.
+
+### Does unlocking the OnePlus 15 bootloader erase data?
+
+Yes. `fastboot flashing unlock` triggers a factory reset by design. Formatting data in recovery erases it again. Back up before entering the bootloader.
+
+### Can Google Wallet or banking apps work on this ROM?
+
+Some apps may run, but there is no durable guarantee. Google documents custom ROMs and unlocked bootloaders as reasons Wallet may fail, and Play Integrity can withhold `MEETS_DEVICE_INTEGRITY`.
+
+### Can I relock the bootloader after installing LineageOS?
+
+Not with the installation path described here. I would return completely to signed stock firmware before considering a relock, following a device-specific stock restoration guide.
+
+## Sources and the next useful check
+
+The device-specific source is the [OnePlus 15 LineageOS XDA thread](https://xdaforums.com/t/rom-unofficial-lineageos-23-for-oneplus-15.4785437/). I cross-checked the destructive parts against Android's documentation for [locking and unlocking the bootloader](https://source.android.com/docs/core/architecture/bootloader/locking_unlocking) and [ADB sideload in recovery](https://source.android.com/docs/core/ota/nonab/device_code).
+
+For the 47 percent sideload quirk, see the [LineageOS recovery installation guidance](https://wiki.lineageos.org/devices/gta4xlwifi/install). For the limitation I hit afterward, Google's documentation explains both the [Play Integrity device verdict](https://developer.android.com/google/play/integrity/verdicts) and [Wallet's security requirements](https://support.google.com/wallet/answer/12200245?hl=en).
+
+Before flashing a newer build, my next check is simple: confirm the product identifier, read the maintainer's current changelog, and verify that every image belongs to the same release set. Five minutes of checksum work is cheaper than learning how EDL recovery works under pressure.
