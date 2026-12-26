@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { motion, AnimatePresence, type Variants } from 'motion-sv';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 	import type { Snippet } from 'svelte';
 
 	type MarginType = string;
@@ -35,7 +34,6 @@
 		blur = '6px'
 	}: BlurFadeProps = $props();
 
-	let containerRef: HTMLDivElement | null = $state(null);
 	let isInView = $state(false);
 
 	const defaultVariants = $derived.by(() => {
@@ -57,13 +55,8 @@
 	const combinedVariants = $derived(variant || defaultVariants);
 	const shouldAnimate = $derived(!inView || isInView);
 
-	onMount(() => {
-		if (!inView) {
-			isInView = true;
-			return;
-		}
-
-		if (!containerRef) return;
+	function watchVisibility(container: HTMLDivElement) {
+		if (!inView) return;
 
 		const observer = new IntersectionObserver(
 			([entry]) => {
@@ -78,13 +71,13 @@
 			}
 		);
 
-		observer.observe(containerRef);
+		observer.observe(container);
 
 		return () => observer.disconnect();
-	});
+	}
 </script>
 
-<div bind:this={containerRef}>
+<div {@attach watchVisibility}>
 	<AnimatePresence>
 		<motion.div
 			initial="hidden"

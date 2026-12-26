@@ -1,39 +1,60 @@
-import type { Project, SectionItem } from '$lib/types/content';
+import type { Project, SectionItem } from '#lib/types/content.ts';
 
 export const projects: Project[] = [
 	{
-		title: 'Night',
+		title: 'Open Factor',
 		description:
-			'A cross-platform client for Suwayomi Manga Server with native desktop and Android builds.',
-		technologies: ['Tauri', 'Svelte', 'TypeScript', 'Desktop', 'Android'],
-		href: 'https://github.com/aarsh21/night'
+			'An offline Android app for tracking strength training and nutrition. Its food database supports Indian dishes and household measures such as rotis and katoris.',
+		highlights: [
+			'Search recognises regional names and scripts. For example, roti, phulka and રોટલી return the same entry.',
+			'The workout log carries forward the weight and reps from the previous session and recalculates personal records after edits.'
+		],
+		technologies: ['Kotlin', 'Jetpack Compose', 'Android'],
+		href: 'https://github.com/aarsh21/open-factor'
 	},
 	{
-		title: 'Writer',
-		description: 'A collaborative document editor with real-time sync powered by Convex.',
-		technologies: ['Tauri', 'React', 'Convex', 'Collaboration', 'Desktop App'],
-		href: 'https://github.com/aarsh21/writer'
+		title: 'Better Clips',
+		description:
+			'An OBS Studio plugin that saves the last 30 seconds of gameplay with a keyboard shortcut. Players can keep the recording locally or share it as an unlisted YouTube video.',
+		highlights: [
+			'OBS keeps the local MP4 even if the YouTube upload fails.',
+			'The browser editor supports trimming, vertical cropping, volume adjustments and text overlays.'
+		],
+		technologies: ['C++', 'OBS Studio', 'TypeScript'],
+		href: 'https://github.com/aarsh21/better-clips'
 	},
 	{
-		title: 'Slime Link',
+		title: 'Qwen4 on NVIDIA DGX Spark',
 		description:
-			'An open-source link management platform built as a polished alternative to link-in-bio tools.',
-		technologies: ['Svelte', 'Firebase', 'Responsive Design', 'Open Source'],
-		href: 'https://slime-link.vercel.app/'
+			'I tuned vLLM to support eight concurrent 128K-token sessions on a single DGX Spark, up from three with the same memory budget.',
+		highlights: [
+			'In a retrieval test, Qwen4 recovered all 24 codes placed near the beginning, middle and end of eight simultaneous 123K-token prompts.',
+			'The repository includes the serving configuration, benchmark scripts and results for each experiment.'
+		],
+		technologies: ['vLLM', 'Python', 'NVIDIA DGX Spark'],
+		href: 'https://github.com/aarsh21/Qwen4-35B-A3B-DGX-Spark'
 	},
 	{
-		title: 'Chat App',
+		title: 'Hyori Cloud',
 		description:
-			'A Discord-inspired full-stack chat app with real-time communication, voice, and authentication flows.',
-		technologies: ['Next.js', 'Neon DB', 'Prisma', 'LiveKit', 'Clerk', 'TypeScript'],
-		href: 'https://discord-clone-production-cc9a.up.railway.app/invite/e8e71148-aba9-42d2-99d5-8ab8c28acdc9'
+			'A self-hosted application for storing files, organising photos and editing notes together. I run it on my home server.',
+		highlights: [
+			'File transfers resume from saved checkpoints after an interruption. Version history preserves earlier copies.',
+			'The editor shows collaborators’ selections in real time and stores pending changes locally during a connection loss.'
+		],
+		technologies: ['Rust', 'PostgreSQL', 'React', 'Yjs'],
+		href: 'https://github.com/aarsh21/hyori-cloud'
 	},
 	{
-		title: 'Article Digester',
+		title: 'Nazorashi',
 		description:
-			'A URL-based article summarizer with Redux Toolkit state management and RapidAPI integration.',
-		technologies: ['React', 'Redux Toolkit', 'Vite', 'Tailwind CSS', 'RapidAPI'],
-		href: 'https://articledigester.netlify.app/'
+			'A Linux launcher that brings native and Windows games from Steam, GOG, Lutris and local drives into one library. I wrote the interface and library engine in Blood.',
+		highlights: [
+			'Launching Steam titles through the installed client preserves their Proton settings and saved games.',
+			'Players can select a Wine version for each game and check ProtonDB compatibility ratings for titles with a Steam ID.'
+		],
+		technologies: ['Blood', 'Linux', 'Wine', 'Proton'],
+		href: 'https://github.com/aarsh21/nazorashi'
 	}
 ];
 

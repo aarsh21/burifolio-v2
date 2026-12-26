@@ -1,10 +1,11 @@
-import type { BlogPostMeta, BlogPostSummary } from '$lib/types/content';
+import type { BlogPostMeta, BlogPostSummary } from '#lib/types/content.ts';
 
 type BlogPostModule = {
 	metadata?: Partial<BlogPostMeta>;
 };
 
 const postModules = import.meta.glob('/src/routes/blog/**/+page.svx', {
+	query: '?metadata',
 	eager: true
 }) as Record<string, BlogPostModule>;
 

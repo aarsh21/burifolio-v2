@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Building2, MapPin } from 'lucide-svelte';
+	import { Building2, MapPin } from '@lucide/svelte';
 
-	import { homeBlurb, siteConfig } from '$lib/data/site';
+	import { homeBlurb, siteConfig } from '#lib/data/site.ts';
 </script>
 
 <header class="mb-16 space-y-4">
@@ -39,7 +39,7 @@
 		{homeBlurb}
 	</p>
 
-	<a class="inline-flex items-center text-sm text-accent hover:underline" href="/about"
-		>more about me</a
-	>
+	<a class="inline-flex items-center text-sm text-accent hover:underline" href="/about">
+		more about me
+	</a>
 </header>

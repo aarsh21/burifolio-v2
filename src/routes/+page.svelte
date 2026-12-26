@@ -1,11 +1,11 @@
 <script lang="ts">
-	import BlogSection from '$lib/components/BlogSection.svelte';
-	import Header from '$lib/components/Header.svelte';
-	import LinksSection from '$lib/components/LinksSection.svelte';
-	import SectionList from '$lib/components/SectionList.svelte';
-	import { featuredProjectItems } from '$lib/data/projects';
-	import { siteConfig } from '$lib/data/site';
-	import { workItems } from '$lib/data/work';
+	import PageHead from '#lib/components/PageHead.svelte';
+	import BlogSection from '#lib/components/BlogSection.svelte';
+	import Header from '#lib/components/Header.svelte';
+	import LinksSection from '#lib/components/LinksSection.svelte';
+	import SectionList from '#lib/components/SectionList.svelte';
+	import { featuredProjectItems } from '#lib/data/projects.ts';
+	import { workItems } from '#lib/data/work.ts';
 
 	import type { PageData } from './$types';
 
@@ -14,10 +14,7 @@
 	const featuredWorkItems = workItems.slice(0, 3);
 </script>
 
-<svelte:head>
-	<title>{siteConfig.name}</title>
-	<meta content={siteConfig.description} name="description" />
-</svelte:head>
+<PageHead />
 
 <Header />
 <BlogSection posts={data.posts} />

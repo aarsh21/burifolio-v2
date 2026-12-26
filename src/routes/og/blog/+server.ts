@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 
-import { siteConfig } from '$lib/data/site';
-import { generateOgImage } from '$lib/server/og';
+import { siteConfig } from '#lib/data/site.ts';
+import { generateOgImage } from '#lib/server/og.ts';
 
 export const prerender = false;
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { socialLinks } from '$lib/data/site';
+	import { socialLinks } from '#lib/data/site.ts';
 </script>
 
 <section>

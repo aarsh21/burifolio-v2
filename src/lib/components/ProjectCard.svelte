@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { ArrowUpRight } from 'lucide-svelte';
+	import { ArrowUpRight } from '@lucide/svelte';
 
-	import { MagicCard } from '$lib/components/magic/magic-card';
-	import type { Project } from '$lib/types/content';
+	import { MagicCard } from '#lib/components/magic/magic-card/index.ts';
+	import type { Project } from '#lib/types/content.ts';
 
 	let { title, description, technologies, href, highlights }: Project = $props();
 

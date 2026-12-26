@@ -1,58 +1,59 @@
-<script lang="ts">
-	/* eslint-disable svelte/no-immutable-reactive-statements */
-	import { page } from '$app/state';
-
-	import { siteConfig } from '$lib/data/site';
-	import { formatDateLong } from '$lib/utils/date';
-
-	export let title: string;
-	export let description: string;
-	export let date: string;
-	export let draft = false;
-	let formattedDate: string;
-	let canonicalUrl: string;
-	let imageUrl: string;
-	let structuredData: string;
-	let jsonLdTag: string;
-
-	$: formattedDate = formatDateLong(date);
-	$: canonicalUrl = `${siteConfig.url}${page.url.pathname}`;
-	$: imageUrl = `${siteConfig.url}/og/blog?title=${encodeURIComponent(title)}`;
-	$: structuredData = JSON.stringify({
-		'@context': 'https://schema.org',
-		'@type': 'BlogPosting',
-		headline: title,
-		datePublished: date,
-		dateModified: date,
-		description,
-		image: imageUrl,
-		url: canonicalUrl,
-		author: {
-			'@type': 'Person',
-			name: siteConfig.name
-		}
-	});
-	$: jsonLdTag =
-		'<script type="application/ld+json">' +
-		structuredData.replace(/</g, '\\u003c') +
-		'<' +
-		'/script>';
+<script module lang="ts">
+	import PostHeading from '#lib/components/PostHeading.svelte';
+	export {
+		PostHeading as h2,
+		PostHeading as h3,
+		PostHeading as h4,
+		PostHeading as h5,
+		PostHeading as h6
+	};
 </script>
 
+<script lang="ts">
+	import PageHead from '#lib/components/PageHead.svelte';
+	import type { Snippet } from 'svelte';
+	import type { BlogPostMeta } from '#lib/types/content.ts';
+	import { page } from '$app/state';
+
+	import { siteConfig } from '#lib/data/site.ts';
+	import { formatDateLong } from '#lib/utils/date.ts';
+
+	let {
+		title,
+		description,
+		date,
+		draft = false,
+		children
+	}: BlogPostMeta & { children: Snippet } = $props();
+
+	const canonicalUrl = $derived(`${siteConfig.url}${page.url.pathname}`);
+	const imageUrl = $derived(`${siteConfig.url}/og/blog?title=${encodeURIComponent(title)}`);
+	const structuredData = $derived(
+		JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'BlogPosting',
+			headline: title,
+			datePublished: date,
+			dateModified: date,
+			description,
+			image: imageUrl,
+			url: canonicalUrl,
+			author: {
+				'@type': 'Person',
+				name: siteConfig.name
+			}
+		})
+	);
+	const jsonLdTag = $derived(
+		'<script type="application/ld+json">' +
+			structuredData.replace(/</g, '\\u003c') +
+			'<' +
+			'/script>'
+	);
+</script>
+
+<PageHead {title} {description} image={imageUrl} article />
 <svelte:head>
-	<title>{title} | {siteConfig.name}</title>
-	<meta content={description} name="description" />
-	<link href={canonicalUrl} rel="canonical" />
-	<meta content={title} property="og:title" />
-	<meta content={description} property="og:description" />
-	<meta content="article" property="og:type" />
-	<meta content={canonicalUrl} property="og:url" />
-	<meta content={imageUrl} property="og:image" />
-	<meta content={title} name="twitter:title" />
-	<meta content={description} name="twitter:description" />
-	<meta content="summary_large_image" name="twitter:card" />
-	<meta content="@bukubukutech" name="twitter:creator" />
-	<meta content={imageUrl} name="twitter:image" />
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html jsonLdTag}
 </svelte:head>
@@ -72,12 +73,12 @@
 	</h1>
 
 	<div class="mb-8 flex items-center justify-between text-sm text-gray-400">
-		<span>{formattedDate}</span>
+		<span>{formatDateLong(date)}</span>
 	</div>
 
 	<article
 		class="prose max-w-none prose-invert prose-headings:text-white prose-a:text-white hover:prose-a:underline"
 	>
-		<slot />
+		{@render children()}
 	</article>
 </section>

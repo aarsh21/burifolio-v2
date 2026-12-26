@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { inView } from 'motion-sv';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 
 	interface NumberTickerProps {
 		value: number;
@@ -21,14 +20,7 @@
 		class: className
 	}: NumberTickerProps = $props();
 
-	let spanRef: HTMLSpanElement | null = $state(null);
-	let displayValue = $state(0);
-
-	$effect(() => {
-		if (!spanRef) {
-			displayValue = Number((direction === 'down' ? value : startValue).toFixed(decimalPlaces));
-		}
-	});
+	let displayValue = $derived(direction === 'down' ? value : startValue);
 
 	// Spring configuration
 	const damping = 60;
@@ -36,6 +28,7 @@
 
 	// Spring physics simulation
 	function animateValue(from: number, to: number) {
+		let frame: number;
 		const startTime = performance.now();
 		const duration = 2000; // Duration in ms
 
@@ -60,39 +53,36 @@
 			// Continue animation if not settled
 			const isSettled = Math.abs(velocity) < 0.01 && Math.abs(position - target) < 0.01;
 			if (!isSettled && elapsed < duration * 2) {
-				requestAnimationFrame(step);
+				frame = requestAnimationFrame(step);
 			} else {
 				// Ensure final value is exact
 				displayValue = Number(target.toFixed(decimalPlaces));
 			}
 		}
 
-		requestAnimationFrame(step);
+		frame = requestAnimationFrame(step);
+		return () => cancelAnimationFrame(frame);
 	}
 
-	onMount(() => {
-		if (!spanRef) return;
-
-		const cleanup = inView(
-			spanRef,
-			() => {
-				const timer = setTimeout(() => {
-					const from = direction === 'down' ? value : startValue;
-					const to = direction === 'down' ? startValue : value;
-					animateValue(from, to);
-				}, delay * 1000);
-
-				return () => clearTimeout(timer);
-			},
-			{ margin: '0px' }
-		);
-
-		return cleanup;
-	});
+	function watchTicker(node: HTMLSpanElement) {
+		let timer: ReturnType<typeof setTimeout>;
+		let stopAnimation: (() => void) | undefined;
+		const stopWatching = inView(node, () => {
+			timer = setTimeout(() => {
+				stopAnimation =
+					direction === 'down' ? animateValue(value, startValue) : animateValue(startValue, value);
+			}, delay * 1000);
+		});
+		return () => {
+			stopWatching();
+			clearTimeout(timer);
+			stopAnimation?.();
+		};
+	}
 </script>
 
 <span
-	bind:this={spanRef}
+	{@attach watchTicker}
 	class={cn('inline-block tracking-wider text-black tabular-nums dark:text-white', className)}
 >
 	{Intl.NumberFormat('en-US', {

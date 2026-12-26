@@ -1,15 +1,13 @@
-import { env } from '$env/dynamic/public';
+import { PUBLIC_SITE_URL } from '$app/env/public';
 
-import type { SocialLink } from '$lib/types/content';
-
-const defaultSiteUrl = 'https://aarsh.hyorinmaru.me';
+import type { SocialLink } from '#lib/types/content.ts';
 
 export const siteConfig = {
 	name: 'Aarsh Padia',
 	shortName: 'Aarsh',
 	description:
-		'Web developer, Linux tinkerer, and AI engineer building thoughtful software and open source tools.',
-	url: env.PUBLIC_SITE_URL ?? defaultSiteUrl,
+		'Aarsh Padia, an AI engineer in Rajkot. I work on local inference at Senpiper and build open source software for the gym, gaming and my Linux desktop.',
+	url: PUBLIC_SITE_URL,
 	location: 'Rajkot, Gujarat, India',
 	email: 'aarshpersonal@proton.me',
 	currentRole: 'MLOps & AI engineer at Senpiper Technologies',
@@ -24,7 +22,7 @@ export const siteConfig = {
 } as const;
 
 export const homeBlurb =
-	'22 y/o CS graduate from Rajkot, Gujarat. Building things, playing games, and ricing Arch Linux. This is my corner of the internet.';
+	'23 y/o CS graduate from Rajkot, Gujarat. Building things, playing games, and ricing Arch Linux. This is my corner of the internet.';
 
 export const socialLinks: SocialLink[] = [
 	{ title: 'email', href: `mailto:${siteConfig.email}` },
@@ -38,31 +36,24 @@ export const socialLinks: SocialLink[] = [
 
 export const aboutContent = {
 	story: [
-		"I'm Aarsh Padia, a CS graduate from Rajkot, Gujarat. I like building products that feel fast, useful, and a little obsessive in the details.",
-		'Most of my work lives between web engineering, AI systems, and terminal-first workflows. I enjoy taking rough ideas, shaping them into tools, and then polishing the experience until it feels right.'
+		'I’m a computer science graduate based in Rajkot. I started my career in web development. At Dcycle and Syself, I worked on page templates, documentation search and form validation.',
+		'At Senpiper, I work on both model serving and the applications that use those models. One focus is keeping response times predictable when several people query long documents on the same machine.'
 	],
 	interests: [
-		'Outside of work, I spend a lot of time on Linux. Ricing my setup, tuning little workflow details, and living in the terminal is still one of my favorite hobbies.',
-		"When I'm away from code, I'm usually playing games, watching anime, or exploring another stack just because it looks fun to learn."
+		'I run a home server for file storage, collaborative notes and media. I built a mobile interface in English and Gujarati so my family can choose a film on a phone and watch it on the TV through Jellyfin.',
+		'I also build open source tools for Linux and Android. My recent projects include a game launcher and a training log with support for Indian foods and serving sizes.'
 	],
 	stack: [
+		'Python',
+		'Go',
+		'Rust',
 		'TypeScript',
+		'Kotlin',
 		'React',
 		'Svelte',
-		'Tauri',
-		'Python',
-		'Elixir',
-		'Linux',
+		'PostgreSQL',
+		'vLLM',
 		'Docker',
-		'Git',
-		'Neovim',
-		'Arch Linux',
-		'Tailwind CSS'
-	],
-	currentStatus: {
-		status: 'MLOps & AI engineer at Senpiper Technologies',
-		timezone: 'IST (UTC+5:30)',
-		currentlyLearning: ['Elixir', 'System Design'],
-		hobbies: ['Gaming', 'Anime', 'Linux ricing']
-	}
+		'Arch Linux'
+	]
 } as const;

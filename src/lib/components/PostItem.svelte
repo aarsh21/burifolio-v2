@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { BlogPostSummary } from '$lib/types/content';
-	import { formatDate } from '$lib/utils/date';
+	import type { BlogPostSummary } from '#lib/types/content.ts';
+	import { formatDate } from '#lib/utils/date.ts';
 
 	type Props = {
 		post: BlogPostSummary;

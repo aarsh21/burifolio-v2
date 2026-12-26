@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { ArrowUpRight } from 'lucide-svelte';
+	import { ArrowUpRight } from '@lucide/svelte';
 
-	import type { SectionItem } from '$lib/types/content';
+	import type { SectionItem } from '#lib/types/content.ts';
 
 	type Props = {
 		title: string;

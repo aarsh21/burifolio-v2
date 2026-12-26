@@ -1,20 +1,16 @@
 <script lang="ts">
-	import Posts from '$lib/components/Posts.svelte';
-	import { siteConfig } from '$lib/data/site';
+	import PageHead from '#lib/components/PageHead.svelte';
+	import Posts from '#lib/components/Posts.svelte';
 
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 </script>
 
-<svelte:head>
-	<title>Blog | {siteConfig.name}</title>
-	<meta
-		content="Notes on Linux, developer tools, workflows, and software that sticks."
-		name="description"
-	/>
-	<meta content={`${siteConfig.url}/og/home?title=blog`} property="og:image" />
-</svelte:head>
+<PageHead
+	title="Blog"
+	description="Technical notes on Linux, Android and developer tools, with configuration examples and measurements from my own systems."
+/>
 
 <main class="relative">
 	<h1 class="mb-8 text-4xl font-bold text-white">

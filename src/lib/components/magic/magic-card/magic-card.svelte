@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { motion, useMotionTemplate, useMotionValue } from 'motion-sv';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 	import type { Snippet } from 'svelte';
 
 	interface MagicCardProps {
@@ -30,58 +29,27 @@
 		gradientTo = '#FE8BBB'
 	}: MagicCardProps = $props();
 
-	let mouseX = $derived(useMotionValue(-gradientSize));
-	let mouseY = $derived(useMotionValue(-gradientSize));
-
-	let borderGradient = $derived(
-		useMotionTemplate`radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px, ${gradientFrom}, ${gradientTo}, var(--border) 100%)`
+	let pointer = $state<{ x: number; y: number } | null>(null);
+	const center = $derived(`${pointer?.x ?? -gradientSize}px ${pointer?.y ?? -gradientSize}px`);
+	const borderGradient = $derived(
+		`radial-gradient(${gradientSize}px circle at ${center}, ${gradientFrom}, ${gradientTo}, var(--border) 100%)`
 	);
-	let overlayGradient = $derived(
-		useMotionTemplate`radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px, ${gradientColor}, transparent 100%)`
+	const overlayGradient = $derived(
+		`radial-gradient(${gradientSize}px circle at ${center}, ${gradientColor}, transparent 100%)`
 	);
 
-	const reset = () => {
-		mouseX.set(-gradientSize);
-		mouseY.set(-gradientSize);
-	};
+	function reset() {
+		pointer = null;
+	}
 
-	const handlePointerMove = (e: PointerEvent) => {
-		const target = e.currentTarget as HTMLElement;
-		const rect = target.getBoundingClientRect();
-		mouseX.set(e.clientX - rect.left);
-		mouseY.set(e.clientY - rect.top);
-	};
-
-	// Reset on mount
-	$effect(() => {
-		reset();
-	});
-
-	// Global event listeners
-	$effect(() => {
-		const handleGlobalPointerOut = (e: PointerEvent) => {
-			if (!e.relatedTarget) {
-				reset();
-			}
-		};
-
-		const handleVisibility = () => {
-			if (document.visibilityState !== 'visible') {
-				reset();
-			}
-		};
-
-		window.addEventListener('pointerout', handleGlobalPointerOut);
-		window.addEventListener('blur', reset);
-		document.addEventListener('visibilitychange', handleVisibility);
-
-		return () => {
-			window.removeEventListener('pointerout', handleGlobalPointerOut);
-			window.removeEventListener('blur', reset);
-			document.removeEventListener('visibilitychange', handleVisibility);
-		};
-	});
+	function handlePointerMove(event: PointerEvent) {
+		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+	}
 </script>
+
+<svelte:window onblur={reset} />
+<svelte:document onvisibilitychange={reset} />
 
 <div
 	class={cn('group relative rounded-[inherit]', className)}
@@ -90,15 +58,16 @@
 	onpointerenter={reset}
 	role="region"
 >
-	<motion.div
+	<div
 		class="pointer-events-none absolute inset-0 rounded-[inherit] bg-border duration-300 group-hover:opacity-100"
-		style={{ background: borderGradient }}
-	/>
+		style:background={borderGradient}
+	></div>
 	<div class="absolute inset-px rounded-[inherit] bg-background"></div>
-	<motion.div
+	<div
 		class="pointer-events-none absolute inset-px rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-		style={{ background: overlayGradient, opacity: gradientOpacity }}
-	/>
+		style:background={overlayGradient}
+		style:opacity={gradientOpacity}
+	></div>
 	<div class="relative">
 		{#if children}
 			{@render children()}

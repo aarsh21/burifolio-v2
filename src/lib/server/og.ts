@@ -4,33 +4,12 @@ import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
 
-import { siteConfig } from '$lib/data/site';
+import { siteConfig } from '#lib/data/site.ts';
 
 // In-memory caches — valid for the lifetime of the server process
-const fontCache = new Map<string, ArrayBuffer>();
+let fontData: Buffer | undefined;
 let avatarCache: string | null = null;
 const pngCache = new Map<string, Buffer>();
-
-async function loadGoogleFont(font: string, text: string) {
-	const cacheKey = `${font}:${text}`;
-	const cached = fontCache.get(cacheKey);
-	if (cached) return cached;
-
-	const url = `https://fonts.googleapis.com/css2?family=${font}&text=${encodeURIComponent(text)}`;
-	const css = await (await fetch(url)).text();
-	const resource = css.match(/src: url\((.+)\) format\('(opentype|truetype)'\)/);
-
-	if (resource?.[1]) {
-		const response = await fetch(resource[1]);
-		if (response.status === 200) {
-			const data = await response.arrayBuffer();
-			fontCache.set(cacheKey, data);
-			return data;
-		}
-	}
-
-	throw new Error('failed to load font data');
-}
 
 async function getAvatarBase64(): Promise<string> {
 	if (avatarCache) return avatarCache;
@@ -55,7 +34,7 @@ function createOgElement(text: string, avatarUrl: string) {
 				alignItems: 'center',
 				justifyContent: 'center',
 				backgroundColor: '#111',
-				fontFamily: 'JetBrains Mono',
+				fontFamily: 'Geist Mono',
 				padding: '40px',
 				position: 'relative'
 			},
@@ -129,14 +108,14 @@ export async function generateOgImage(
 
 	const avatarUrl = await getAvatarBase64();
 	const element = createOgElement(text, avatarUrl);
-	const fontData = await loadGoogleFont('JetBrains+Mono', text);
+	fontData ??= await fs.readFile('static/fonts/geist-mono-core.woff2');
 
 	const svg = await satori(element as never, {
 		width,
 		height,
 		fonts: [
 			{
-				name: 'JetBrains Mono',
+				name: 'Geist Mono',
 				data: fontData,
 				style: 'normal'
 			}
@@ -149,6 +128,7 @@ export async function generateOgImage(
 	const pngData = resvg.render();
 	const buffer = Buffer.from(pngData.asPng());
 
+	if (pngCache.size >= 32) pngCache.clear();
 	pngCache.set(cacheKey, buffer);
 	return buffer;
 }

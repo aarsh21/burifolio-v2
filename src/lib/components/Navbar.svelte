@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Briefcase, FolderOpen, Home, Notebook, User } from 'lucide-svelte';
+	import { Briefcase, FolderOpen, Home, Notebook, User } from '@lucide/svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { slide } from 'svelte/transition';
-	import { playKeySound, preloadSound } from '$lib/utils/sound';
+	import { playKeySound, preloadSound } from '#lib/utils/sound.ts';
 
 	const navItems = [
 		{ href: '/', label: 'home', icon: Home },
@@ -187,10 +187,9 @@
 	<nav class="mb-10 hidden sm:block" transition:slide={{ duration: 200 }}>
 		<div class="flex items-center justify-center gap-8 py-3 text-sm">
 			{#each navItems as item (item.href)}
-				{@const active = isActive(item.href)}
 				<a
 					href={item.href}
-					class="flex items-center gap-2 transition-colors duration-150 {active
+					class="flex items-center gap-2 transition-colors duration-150 {isActive(item.href)
 						? 'text-accent'
 						: 'text-muted-foreground/40 hover:text-muted-foreground'}"
 				>
@@ -213,13 +212,12 @@
 			<div class="flex items-center gap-3">
 				<span class="flex items-center">
 					{#each navItems as item, i (item.href)}
-						{@const active = isActive(item.href)}
 						{#if i > 0}
 							<span class="px-1 text-muted-foreground/20">|</span>
 						{/if}
 						<a
 							href={item.href}
-							class="px-1.5 py-0.5 transition-colors duration-100 {active
+							class="px-1.5 py-0.5 transition-colors duration-100 {isActive(item.href)
 								? 'text-accent'
 								: 'text-muted-foreground/50 hover:text-muted-foreground'}"
 						>
@@ -232,40 +230,40 @@
 			<!-- Right: key hints + nav toggle + scroll % -->
 			<div class="flex items-center gap-4 text-muted-foreground/40">
 				<span class="flex items-center gap-0.5">
-					<span class="transition-colors duration-100 {pressedKey === 'h' ? 'text-accent' : ''}"
-						>h</span
-					>
+					<span class="transition-colors duration-100 {pressedKey === 'h' ? 'text-accent' : ''}">
+						h
+					</span>
 					<span>/</span>
-					<span class="transition-colors duration-100 {pressedKey === 'l' ? 'text-accent' : ''}"
-						>l</span
-					>
+					<span class="transition-colors duration-100 {pressedKey === 'l' ? 'text-accent' : ''}">
+						l
+					</span>
 				</span>
 				<span class="flex items-center gap-0.5">
-					<span class="transition-colors duration-100 {pressedKey === 'j' ? 'text-accent' : ''}"
-						>j</span
-					>
+					<span class="transition-colors duration-100 {pressedKey === 'j' ? 'text-accent' : ''}">
+						j
+					</span>
 					<span>/</span>
-					<span class="transition-colors duration-100 {pressedKey === 'k' ? 'text-accent' : ''}"
-						>k</span
-					>
+					<span class="transition-colors duration-100 {pressedKey === 'k' ? 'text-accent' : ''}">
+						k
+					</span>
 				</span>
 				<span class="flex items-center gap-0.5">
-					<span class="transition-colors duration-100 {pressedKey === 'gg' ? 'text-accent' : ''}"
-						>gg</span
-					>
+					<span class="transition-colors duration-100 {pressedKey === 'gg' ? 'text-accent' : ''}">
+						gg
+					</span>
 					<span>/</span>
-					<span class="transition-colors duration-100 {pressedKey === 'G' ? 'text-accent' : ''}"
-						>G</span
-					>
+					<span class="transition-colors duration-100 {pressedKey === 'G' ? 'text-accent' : ''}">
+						G
+					</span>
 				</span>
 				<span class="flex items-center gap-0.5">
-					<span class="transition-colors duration-100 {pressedKey === 'C-d' ? 'text-accent' : ''}"
-						>^d</span
-					>
+					<span class="transition-colors duration-100 {pressedKey === 'C-d' ? 'text-accent' : ''}">
+						^d
+					</span>
 					<span>/</span>
-					<span class="transition-colors duration-100 {pressedKey === 'C-u' ? 'text-accent' : ''}"
-						>^u</span
-					>
+					<span class="transition-colors duration-100 {pressedKey === 'C-u' ? 'text-accent' : ''}">
+						^u
+					</span>
 				</span>
 
 				<!-- Nav toggle -->
@@ -315,8 +313,10 @@
 		>
 			press <kbd class="rounded border border-border px-1.5 py-0.5 text-accent">?</kbd> for
 			navigation · <kbd class="rounded border border-border px-1.5 py-0.5 text-accent">j</kbd><kbd
-				class="rounded border border-border px-1.5 py-0.5 text-accent">k</kbd
-			> to scroll
+				class="rounded border border-border px-1.5 py-0.5 text-accent"
+			>
+				k
+			</kbd> to scroll
 		</button>
 	</div>
 {/if}

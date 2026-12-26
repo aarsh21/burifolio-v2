@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { tick } from 'svelte';
 
-	import type { BlogPostSummary } from '$lib/types/content';
-	import { playKeySound, playTypingSound } from '$lib/utils/sound';
+	import type { BlogPostSummary } from '#lib/types/content.ts';
+	import { playKeySound, playTypingSound } from '#lib/utils/sound.ts';
 
 	import PostItem from './PostItem.svelte';
 
@@ -121,13 +121,7 @@
 
 	function handleSearchKeydown(event: KeyboardEvent) {
 		// Skip navigation/meta keys — only play for actual character input
-		if (
-			event.ctrlKey ||
-			event.metaKey ||
-			event.altKey ||
-			event.key.length > 1 ||
-			event.repeat
-		) {
+		if (event.ctrlKey || event.metaKey || event.altKey || event.key.length > 1 || event.repeat) {
 			return;
 		}
 		playTypingSound(event.code);

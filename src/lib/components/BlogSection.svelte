@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { ArrowUpRight } from 'lucide-svelte';
+	import { ArrowUpRight } from '@lucide/svelte';
 
-	import type { BlogPostSummary } from '$lib/types/content';
-	import { formatDate } from '$lib/utils/date';
+	import type { BlogPostSummary } from '#lib/types/content.ts';
+	import { formatDate } from '#lib/utils/date.ts';
 
 	type Props = {
 		posts: BlogPostSummary[];
@@ -25,7 +25,9 @@
 
 	<div class="space-y-4">
 		{#each recentPosts as post (post.slug)}
-			<div class="group flex items-center justify-between">
+			<div
+				class="group flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+			>
 				<a
 					class="text-gray-200 transition-colors duration-200 hover:text-accent"
 					href={`/blog/${post.slug}`}
@@ -33,7 +35,7 @@
 					{post.metadata.title}
 				</a>
 
-				<span class="text-sm text-gray-400">{formatDate(post.metadata.date)}</span>
+				<span class="shrink-0 text-sm text-gray-400">{formatDate(post.metadata.date)}</span>
 			</div>
 		{/each}
 	</div>

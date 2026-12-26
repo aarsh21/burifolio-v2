@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Navbar from '$lib/components/Navbar.svelte';
-	import { DotPattern } from '$lib/components/magic/dot-pattern';
-	import { siteConfig } from '$lib/data/site';
+	import Navbar from '#lib/components/Navbar.svelte';
+	import { DotPattern } from '#lib/components/magic/dot-pattern/index.ts';
+	import { siteConfig } from '#lib/data/site.ts';
 	import './layout.css';
 
 	let { children } = $props();
@@ -9,17 +9,8 @@
 
 <svelte:head>
 	<title>{siteConfig.name}</title>
-	<meta content={siteConfig.description} name="description" />
-	<meta content="width=device-width, initial-scale=1" name="viewport" />
-	<meta content={siteConfig.name} property="og:title" />
-	<meta content={siteConfig.description} property="og:description" />
-	<meta content="website" property="og:type" />
-	<meta content={siteConfig.url} property="og:url" />
 	<meta content={siteConfig.name} property="og:site_name" />
-	<meta content={`${siteConfig.url}/og/home`} property="og:image" />
 	<meta content="summary_large_image" name="twitter:card" />
-	<meta content={siteConfig.name} name="twitter:title" />
-	<meta content={siteConfig.description} name="twitter:description" />
 	<meta content="@buhhfps" name="twitter:creator" />
 	<link href="/favicon.ico" rel="icon" />
 	<link href="/profile.jpg" rel="apple-touch-icon" />

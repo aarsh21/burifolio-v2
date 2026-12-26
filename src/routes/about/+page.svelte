@@ -1,17 +1,14 @@
 <script lang="ts">
-	import { NumberTicker } from '$lib/components/magic/number-ticker';
-	import { ShineBorder } from '$lib/components/magic/shine-border';
-	import { aboutContent, siteConfig } from '$lib/data/site';
+	import PageHead from '#lib/components/PageHead.svelte';
+	import { NumberTicker } from '#lib/components/magic/number-ticker/index.ts';
+	import { ShineBorder } from '#lib/components/magic/shine-border/index.ts';
+	import { aboutContent, siteConfig } from '#lib/data/site.ts';
 </script>
 
-<svelte:head>
-	<title>About | {siteConfig.name}</title>
-	<meta
-		content="More about Aarsh, his background, and the tools he likes working with."
-		name="description"
-	/>
-	<meta content={`${siteConfig.url}/og/home?title=about`} property="og:image" />
-</svelte:head>
+<PageHead
+	title="About"
+	description="My background in web development and AI engineering, the software I run at home and the tools I use."
+/>
 
 <main class="space-y-8">
 	<header class="relative overflow-hidden rounded-sm border border-gray-800 p-6 sm:p-8">
@@ -47,7 +44,7 @@
 
 	<div class="grid gap-6 md:grid-cols-2">
 		<section class="border border-gray-800 p-6">
-			<h2 class="mb-4 text-lg font-semibold text-white">the story</h2>
+			<h2 class="mb-4 text-lg font-semibold text-white">background</h2>
 			<div class="space-y-4 text-gray-300">
 				{#each aboutContent.story as paragraph (paragraph)}
 					<p>{paragraph}</p>
@@ -56,7 +53,7 @@
 		</section>
 
 		<section class="border border-gray-800 p-6">
-			<h2 class="mb-4 text-lg font-semibold text-white">interests</h2>
+			<h2 class="mb-4 text-lg font-semibold text-white">independent projects</h2>
 			<div class="space-y-4 text-gray-300">
 				{#each aboutContent.interests as paragraph (paragraph)}
 					<p>{paragraph}</p>
@@ -67,7 +64,7 @@
 
 	<section class="border border-gray-800 p-6">
 		<h2 class="mb-4 text-lg font-semibold text-white">
-			tech stack
+			tools I use
 			<span class="ml-2 text-sm font-normal text-gray-400">
 				<NumberTicker value={aboutContent.stack.length} delay={0.5} class="font-bold text-accent" /> technologies
 			</span>

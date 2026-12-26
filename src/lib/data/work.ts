@@ -1,40 +1,30 @@
-import type { SectionItem } from '$lib/types/content';
+import type { SectionItem } from '#lib/types/content.ts';
 
 export const workItems: SectionItem[] = [
 	{
 		title: 'Senpiper Technologies',
-		meta: 'MLOps & AI engineer (Feb 2025 - Present)',
+		meta: 'MLOps & AI Engineer · Feb 2025 – Present',
 		description:
-			'Building MLOps pipelines, computer vision systems, and Python microservices for production AI workloads.',
+			'I deploy language models on NVIDIA DGX Spark systems and build tools for document search, spreadsheet analysis and report writing.',
 		details: [
-			'Building and maintaining MLOps pipelines for training, deployment, and model monitoring.',
-			'Developing and fine-tuning computer vision models for image detection and classification tasks.',
-			'Implementing Python microservices for scalable AI solutions and running experimental model optimization.'
+			'I measure time to first token and generation speed under concurrent requests to identify bottlenecks in model serving.',
+			'I developed features for searching documents in Hindi and English, reading spreadsheet tables and exporting editable reports to Word.',
+			'I built training and deployment pipelines for computer vision models and served predictions through Python APIs.'
 		],
 		href: 'https://senpiper.com/'
 	},
 	{
 		title: 'Syself GmbH',
-		meta: 'Software developer intern (Sep 2024 - Jan 2025)',
+		meta: 'Software Development Intern · Sep 2024 – Jan 2025',
 		description:
-			'Improved product and documentation UX with faster search, better forms, and stronger content discoverability.',
-		details: [
-			'Engineered search across documentation and platform interfaces to improve discoverability and navigation.',
-			'Optimized documentation system performance for faster load times and a better user experience.',
-			'Built complex forms with smooth validation and higher quality implementation details.'
-		],
+			'I implemented search across Syself’s documentation and dashboard, reduced documentation load times and improved form validation.',
 		href: 'https://syself.com/'
 	},
 	{
 		title: 'Dcycle Design Studio',
-		meta: 'Web development intern (Jun 2023 - Aug 2023)',
+		meta: 'Web Development Intern · Jun – Aug 2023',
 		description:
-			'Built HTML and CSS templates, improved interface polish, and sped up content delivery for the design team.',
-		details: [
-			'Designed and implemented reusable webpage templates in HTML and CSS.',
-			'Improved the visual appeal and usability of web content for a smoother user experience.',
-			'Helped streamline internal workflows and boosted delivery speed for the team.'
-		],
+			'I built reusable HTML and CSS templates so the design team could publish new pages using consistent layouts.',
 		href: 'https://dcycle.design/'
 	}
 ];
